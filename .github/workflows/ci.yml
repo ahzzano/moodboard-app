@@ -12,7 +12,7 @@ permissions:
     checks: write
 
 jobs:
-    build-and-test:
+    build:
         runs-on: ubuntu-latest
         steps:
             - name: Checkout Repository
