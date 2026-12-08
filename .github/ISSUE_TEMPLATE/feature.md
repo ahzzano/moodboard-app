@@ -1,8 +1,8 @@
 ---
 name: Feature
 about: Used for features and such
-title: ''
-labels: ''
+title: "[Feature]"
+labels: enhancement
 assignees: ''
 type: Feature
 
