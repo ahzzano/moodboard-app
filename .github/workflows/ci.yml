@@ -59,6 +59,7 @@ jobs:
                       .next
                       !.next/cache
                   retention-days: 1
+
     unit-tests:
         name: Unit Tests
         runs-on: ubuntu-latest
@@ -139,5 +140,5 @@ jobs:
               with:
                   name: Playwright E2E Test Results
                   path: reports/playwright-junit.xml
-                  reporter: java-junit
+                  reporter: jest-junit
                   list-tests: failed
