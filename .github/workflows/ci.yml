@@ -55,9 +55,7 @@ jobs:
               uses: actions/upload-artifact@v4
               with:
                   name: nextjs-build
-                  path: |
-                      .next
-                      !.next/cache
+                  path: .next
                   retention-days: 1
 
     unit-tests:
