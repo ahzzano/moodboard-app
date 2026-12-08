@@ -1,0 +1,138 @@
+name: Next.js Build and Test
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+        branches: [main]
+
+permissions:
+    contents: read
+    actions: read
+    checks: write
+
+jobs:
+    build-and-test:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout Repository
+              uses: actions/checkout@v4
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: "22"
+                  cache: "pnpm"
+
+            - name: Cache Build
+              uses: actions/cache@v4
+              with:
+                  # See here for caching with `yarn`, `bun` or other package managers https://github.com/actions/cache/blob/main/examples.md or you can leverage caching with actions/setup-node https://github.com/actions/setup-node
+                  path: |
+                      ~/.npm
+                      ${{ github.workspace }}/.next/cache
+                  # Generate a new cache whenever packages or source files change.
+                  key: ${{ runner.os }}-nextjs-${{ hashFiles('**/package-lock.json') }}-${{ hashFiles('**/*.js', '**/*.jsx', '**/*.ts', '**/*.tsx') }}
+                  # If source files changed but packages didn't, rebuild from a prior cache.
+                  restore-keys: |
+                      ${{ runner.os }}-nextjs-${{ hashFiles('**/package-lock.json') }}-
+
+            - name: Install Dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Run Linter
+              run: pnpm lint
+
+            - name: Build Next.js app
+              run: pnpm build
+
+            - name: Upload Next.js build artifact
+              uses: actions/upload-artifact@v4
+              with:
+                  name: nextjs-build
+                  path: |
+                      .next
+                      !.next/cache
+                  retention-days: 1
+    unit-tests:
+        name: unit-tests
+        runs-on: ubuntu-latest
+        needs: build
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Setup pnpm
+              uses: pnpm/action-setup@v4
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: "22"
+                  cache: "pnpm"
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Download Next.js build artifact
+              uses: actions/download-artifact@v4
+              with:
+                  name: nextjs-build
+                  path: .next
+
+            - name: Run Jest unit tests
+              run: pnpm test --ci --reporters=default --reporters=jest-junit
+              env:
+                  JEST_JUNIT_OUTPUT_DIR: ./reports
+                  JEST_JUNIT_OUTPUT_NAME: jest-junit.xml
+
+            - name: Report failed Jest tests
+              uses: dorny/test-reporter@v3
+              if: ${{ !cancelled() }}
+              with:
+                  name: Jest Unit Test Results
+                  path: reports/jest-junit.xml
+                  reporter: jest-junit
+                  list-tests: failed
+    e2e-tests:
+        name: E2E Tests (Playwright)
+        needs: build
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Setup pnpm
+              uses: pnpm/action-setup@v4
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: "22"
+                  cache: "pnpm"
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Download Next.js build artifact
+              uses: actions/download-artifact@v4
+              with:
+                  name: nextjs-build
+                  path: .next
+
+            - name: Install Playwright browsers
+              run: pnpm exec playwright install --with-deps chromium
+
+            - name: Run Playwright E2E tests
+              run: pnpm exec playwright test
+
+            - name: Report failed Playwright tests
+              uses: dorny/test-reporter@v3
+              if: ${{ !cancelled() }}
+              with:
+                  name: Playwright E2E Test Results
+                  path: reports/playwright-junit.xml
+                  reporter: java-junit
+                  list-tests: failed
