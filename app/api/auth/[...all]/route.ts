@@ -1,13 +1,11 @@
 import { runtime } from "@/server/runtime";
 import { AuthService } from "@/server/services/auth/auth.service";
-import { toNextJsHandler } from "better-auth/next-js";
 import { Effect } from "effect";
 
 const resolveHandlers = async () => {
     return await Effect.gen(function* () {
         const svc = yield* AuthService
-        const auth = svc.auth
-        return toNextJsHandler(auth)
+        return yield* svc.nextJsHandler
     }).pipe(
         runtime.runPromise
     )

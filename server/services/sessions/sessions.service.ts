@@ -12,44 +12,18 @@ export class SessionService extends Context.Service<SessionService, {
 export const SessionServiceLive = Layer.succeed(SessionService, {
     createSession: () => Effect.gen(function* () {
         const auth = yield* AuthService
-        const client = auth.client
-
-        const sessionData = yield* Effect.gen(function* () {
-            const session = yield* Effect.tryPromise({
-                try: () => client.getSession(),
-                catch: (e) => new SessionError({
-                    cause: e instanceof Error ? e.message : "Failed to get session"
-                })
-            })
-
-            if (session.error) {
-                return yield* new SessionError({
-                    cause: session.error.message ? session.error.message : "Unknown error"
-                })
-            }
-
-            return session.data as unknown as Session
-        })
-
-        return sessionData
-
+        return yield* auth.getSession.pipe(
+            Effect.catchTag("AuthError", (error) => new SessionError({
+                cause: error.cause
+            }))
+        )
     }),
     revokeSession: (sessionToken: string) => Effect.gen(function* () {
         const auth = yield* AuthService
-        const client = auth.client
-
-        yield* Effect.gen(function* () {
-            const revokedSession = yield* Effect.promise(() => client.revokeSession({
-                token: sessionToken
+        return yield* auth.revokeSession(sessionToken).pipe(
+            Effect.catchTag("AuthError", (error) => new SessionError({
+                cause: error.cause
             }))
-
-            if (revokedSession.error) {
-                return yield* new SessionError({
-                    cause: revokedSession.error.message ? revokedSession.error.message : "Unknown error"
-                })
-            }
-        })
-
+        )
     })
-
 })

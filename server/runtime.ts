@@ -8,10 +8,10 @@ const InfrastructureLayer = Layer.mergeAll(
     AuthServiceLive
 )
 
-const emptyLayer = Layer.mergeAll(
+const ServiceLayer = Layer.mergeAll(
     SessionServiceLive
 ).pipe(
     Layer.provideMerge(InfrastructureLayer)
 )
 
-export const runtime = ManagedRuntime.make(emptyLayer)
+export const runtime = ManagedRuntime.make(ServiceLayer)
