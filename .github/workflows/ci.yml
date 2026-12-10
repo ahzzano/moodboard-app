@@ -54,9 +54,11 @@ jobs:
             - name: Upload Next.js build artifact
               uses: actions/upload-artifact@v4
               with:
+                  name: next-build
                   path: |
                       .next
                       !.next/cache
+                  include-hidden-files: true
                   retention-days: 1
 
             - name: Check build output path
@@ -106,6 +108,25 @@ jobs:
         name: E2E Tests (Playwright)
         needs: build
         runs-on: ubuntu-latest
+        env:
+            # Throwaway database, discarded with the runner.
+            DATABASE_URL: postgres://postgres:postgres@localhost:5432/e2e
+            TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/e2e
+            DATABASE_SSL: "false"
+            BETTER_AUTH_SECRET: ThrowAwayAuthSecret
+        services:
+            postgres:
+                image: postgres:17
+                env:
+                    POSTGRES_PASSWORD: postgres
+                    POSTGRES_DB: e2e
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd "pg_isready -U postgres"
+                    --health-interval 5s
+                    --health-timeout 5s
+                    --health-retries 10
 
         steps:
             - name: Checkout repository
@@ -126,10 +147,14 @@ jobs:
             - name: Download Next.js build artifact
               uses: actions/download-artifact@v4
               with:
+                  name: next-build
                   path: .next
 
             - name: Install Playwright browsers
               run: pnpm exec playwright install --with-deps
+
+            - name: Migrate test database
+              run: pnpm dlx @better-auth/cli migrate -y
 
             - name: Run Playwright E2E tests
               run: pnpm exec playwright test
