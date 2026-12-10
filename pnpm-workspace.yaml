@@ -1,5 +1,6 @@
 allowBuilds:
   '@parcel/watcher': true
+  esbuild: false
   msgpackr-extract: true
   sharp: false
   unrs-resolver: false
