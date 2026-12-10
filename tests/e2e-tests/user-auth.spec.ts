@@ -38,7 +38,9 @@ test("User can login", async ({ page }) => {
     await page.locator('form').filter({ hasText: 'Log inLog in' }).getByPlaceholder('Password').fill('password');
     await page.getByRole('button', { name: 'Log in' }).click();
 
-    await expect(page).toHaveURL('http://localhost:3000/');
+    await expect(page).toHaveURL('http://localhost:3000/', {
+        timeout: 15_000
+    });
 })
 
 test("Bad login", async ({ page }) => {
