@@ -1,6 +1,5 @@
 import { Layer, ManagedRuntime } from "effect"
 import { DatabaseLayer } from "./services/database/database.service"
-import { SessionServiceLive } from "./services/sessions/sessions.service"
 import { AuthServiceLive } from "./services/auth/auth.service"
 
 const InfrastructureLayer = Layer.mergeAll(
@@ -9,7 +8,7 @@ const InfrastructureLayer = Layer.mergeAll(
 )
 
 const ServiceLayer = Layer.mergeAll(
-    SessionServiceLive
+    Layer.empty
 ).pipe(
     Layer.provideMerge(InfrastructureLayer)
 )
