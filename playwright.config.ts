@@ -20,6 +20,7 @@ if (!testDatabaseUrl) throw new Error('TEST_DATABASE_URL is not set');
  */
 export default defineConfig({
     testDir: './tests/e2e-tests/',
+    globalSetup: './tests/global-setup.ts',
     /* Run tests in files in parallel */
     fullyParallel: true,
     /* Fail the build on CI if you accidentally left test.only in the source code. */
