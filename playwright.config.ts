@@ -93,6 +93,6 @@ export default defineConfig({
         url: 'http://localhost:3000',
         env: { DATABASE_URL: testDatabaseUrl },
         // A reused server would still point at the real database.
-        reuseExistingServer: false,
+        reuseExistingServer: process.env.CI ? false : true,
     },
 });
