@@ -1,1 +1,1 @@
-export * as SessionTypes from '@services/sessions/sessions.types'
+export * as AuthTypes from '@/server/services/auth/auth.types'
