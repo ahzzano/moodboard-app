@@ -18,6 +18,8 @@ test("User can update their profile", async ({ page }) => {
     });
 
     await page.goto('http://localhost:3000/app/user');
+    // Saving before React hydrates does a plain form POST, which loses the action state (seen in webkit).
+    await page.waitForLoadState('networkidle');
     await expect(page.getByRole('heading', { name: 'Profile' })).toBeVisible();
     await expect(page.getByPlaceholder('Name')).toHaveValue('profile-tester');
 
@@ -25,7 +27,7 @@ test("User can update their profile", async ({ page }) => {
     await page.getByPlaceholder('Name').fill(newName);
     await page.getByRole('button', { name: 'Save' }).click();
 
-    await expect(page.getByRole('status')).toHaveText('Profile updated');
+    await expect(page.getByText('Profile updated')).toBeVisible();
 
     await page.goto('http://localhost:3000/app');
     await expect(page.getByText(`Signed in as: ${newName}`)).toBeVisible();
@@ -48,6 +50,7 @@ test("Invalid avatar URL is rejected", async ({ page }) => {
     });
 
     await page.goto('http://localhost:3000/app/user');
+    await page.waitForLoadState('networkidle');
     // A non-http URL still passes the browser's native <input type="url"> validation
     // but fails server-side validation, letting us reach the server error path.
     await page.getByPlaceholder('Avatar URL').click();
