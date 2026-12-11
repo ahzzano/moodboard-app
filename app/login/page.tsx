@@ -2,21 +2,18 @@
 
 import { useActionState } from "react"
 import { authClient } from "@/lib/auth-client"
-import { SignInAction, SignOutAction, SignUpAction } from "./actions"
+import { SignInAction, SignUpAction } from "./actions"
 
 export default function LoginPage() {
     const [signInState, signInForm, signInPending] = useActionState(SignInAction, null)
     const [signUpState, signUpForm, signUpPending] = useActionState(SignUpAction, null)
 
-    const { data: session, refetch } = authClient.useSession()
+    const { data: session } = authClient.useSession()
 
     return (
         <div>
             <p>
                 Signed in as: <span>{session ? session.user.name : "nobody"}</span>
-                <button type="button" onClick={async () => { await SignOutAction(); refetch() }}>
-                    Log out
-                </button>
             </p>
 
             <form action={signInForm}>
