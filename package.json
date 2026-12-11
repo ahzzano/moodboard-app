@@ -8,7 +8,9 @@
         "start": "next start",
         "lint": "eslint",
         "test": "jest",
-        "test:e2e": "playwright test"
+        "test:e2e": "playwright test",
+        "db:migrate": "node --env-file=.env scripts/migrate.ts commit",
+        "db:rollback": "node --env-file=.env scripts/migrate.ts rollback"
     },
     "dependencies": {
         "@effect/sql": "^0.52.1",
