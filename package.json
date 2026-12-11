@@ -9,6 +9,7 @@
         "lint": "eslint",
         "test": "jest",
         "test:e2e": "playwright test",
+        "db:new": "node scripts/new-migration.ts",
         "db:migrate": "node --env-file=.env scripts/migrate.ts commit",
         "db:rollback": "node --env-file=.env scripts/migrate.ts rollback"
     },
