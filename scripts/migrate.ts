@@ -22,33 +22,31 @@ const setup = Effect.gen(function* () {
     return applied
 })
 
-const commit = (applied: string[]) => Effect.gen(function* () {
-    yield* Effect.promise(() => readdir(DIR))
-        .pipe(
-            Effect.flatMap((filenames) => Effect.filter(filenames, (name) => name.endsWith(".ts"))),
-            Effect.flatMap((filenames) => Effect.filter(filenames, (name) => !name.startsWith("_"))),
-            Effect.flatMap((filenames) => Effect.filter(filenames, (name) => !applied.includes(name))),
-            Effect.map((filenames) => filenames.toSorted()),
-            Effect.flatMap((filteredFilenames) => Effect.gen(function* () {
-                return filteredFilenames.map((filename) => Effect.gen(function* () {
-                    const migration: MigrationFile = yield* loadFile(filename)
-                    return { id: filename, commit: migration.Commit }
-                }))
-            })),
-            Effect.flatMap((commits) => Effect.forEach(commits, (rawCommit) => Effect.gen(function* () {
-                const sql = yield* SqlClient
-                const { commit, id } = yield* rawCommit
+const commit = (applied: string[]) => Effect.promise(() => readdir(DIR))
+    .pipe(
+        Effect.flatMap((filenames) => Effect.filter(filenames, (name) => name.endsWith(".ts"))),
+        Effect.flatMap((filenames) => Effect.filter(filenames, (name) => !name.startsWith("_"))),
+        Effect.flatMap((filenames) => Effect.filter(filenames, (name) => !applied.includes(name))),
+        Effect.map((filenames) => filenames.toSorted()),
+        Effect.flatMap((filteredFilenames) => Effect.gen(function* () {
+            return filteredFilenames.map((filename) => Effect.gen(function* () {
+                const migration: MigrationFile = yield* loadFile(filename)
+                return { id: filename, commit: migration.Commit }
+            }))
+        })),
+        Effect.flatMap((commits) => Effect.forEach(commits, (rawCommit) => Effect.gen(function* () {
+            const sql = yield* SqlClient
+            const { commit, id } = yield* rawCommit
 
-                yield* sql.withTransaction(Effect.andThen(
-                    commit,
-                    sql`INSERT INTO schema_migrations (id) values (${id})`
-                ))
-                console.log(`applied ${id}`)
+            yield* sql.withTransaction(Effect.andThen(
+                commit,
+                sql`INSERT INTO schema_migrations (id) values (${id})`
+            ))
+            console.log(`applied ${id}`)
 
-                return id
-            })))
-        )
-})
+            return id
+        })))
+    )
 
 const rollback = (applied: string[]) => Effect.gen(function* () {
     const id = applied.toSorted().at(-1)
@@ -75,7 +73,7 @@ const program = (rawDirection: string) => Effect.gen(function* () {
         else if (rawDirection === "rollback") {
             return Direction.Rollback
         } else {
-            yield* Effect.die("Unknown argument")
+            return yield* Effect.die("Unknown argument")
         }
     })
 
