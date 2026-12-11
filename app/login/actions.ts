@@ -29,7 +29,7 @@ export const SignInAction = async (_prev: unknown, form: FormData) => ServerActi
                     password: password
                 })
             }),
-            Effect.flatMap(() => Effect.sync(() => redirect("/app"))),
+            Effect.flatMap(() => Effect.promise<never>(() => redirect("/app"))),
             Effect.catch(() => Effect.succeed({ error: "Invalid email or password" })),
         )
 )
@@ -46,7 +46,7 @@ export const SignUpAction = async (_prev: unknown, form: FormData) => ServerActi
                     password: password
                 })
             }),
-            Effect.flatMap(() => Effect.sync(() => redirect("/app"))),
+            Effect.flatMap(() => Effect.promise<never>(() => redirect("/app"))),
             // Sign-up errors are safe to show (e.g. password too short); sign-in stays generic.
             Effect.catch((e) => Effect.succeed({
                 error: e instanceof AuthRejected ? e.cause : "Invalid form data"
