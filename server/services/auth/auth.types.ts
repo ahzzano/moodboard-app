@@ -45,3 +45,5 @@ export type SignUpResult = {
     token: string | null;
     user: User;
 }
+
+export type UpdateProfileOptions = { name: string; image: string | null }
