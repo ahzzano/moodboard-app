@@ -1,10 +1,21 @@
 import { Layer, ManagedRuntime } from "effect"
 import { DatabaseLayer } from "./services/database/database.service"
-import { AuthServiceLive } from "./services/auth/auth.service"
+import { BetterAuthLive } from "./services/auth/auth.service"
+import { UserServiceLive } from "./services/user/user.service"
+import { SessionServiceLive } from "./services/session/session.service"
+import { HandlerServiceLive } from "./services/handler/handler.service"
+
+const AuthLayer = Layer.mergeAll(
+    UserServiceLive,
+    SessionServiceLive,
+    HandlerServiceLive
+).pipe(
+    Layer.provide(BetterAuthLive)
+)
 
 const InfrastructureLayer = Layer.mergeAll(
     DatabaseLayer,
-    AuthServiceLive
+    AuthLayer
 )
 
 const ServiceLayer = Layer.mergeAll(
