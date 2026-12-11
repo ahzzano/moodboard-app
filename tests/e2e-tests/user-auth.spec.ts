@@ -12,7 +12,7 @@ test("User can register", async ({ page }) => {
     await page.locator('form').filter({ hasText: 'RegisterRegister' }).getByPlaceholder('Password').click();
     await page.locator('form').filter({ hasText: 'RegisterRegister' }).getByPlaceholder('Password').fill('password');
     await page.getByRole('button', { name: 'Register' }).click();
-    await expect(page).toHaveURL('http://localhost:3000/', {
+    await expect(page).toHaveURL('http://localhost:3000/app', {
         timeout: 15_000
     });
 })
@@ -38,7 +38,7 @@ test("User can login", async ({ page }) => {
     await page.locator('form').filter({ hasText: 'Log inLog in' }).getByPlaceholder('Password').fill('password');
     await page.getByRole('button', { name: 'Log in' }).click();
 
-    await expect(page).toHaveURL('http://localhost:3000/', {
+    await expect(page).toHaveURL('http://localhost:3000/app', {
         timeout: 15_000
     });
 })
@@ -54,4 +54,9 @@ test("Bad login", async ({ page }) => {
 
     await expect(page.getByText('Invalid email or password')).toBeVisible()
 
+})
+
+test("Logged out user is redirected from /app to login", async ({ page }) => {
+    await page.goto('http://localhost:3000/app');
+    await expect(page).toHaveURL('http://localhost:3000/login');
 })

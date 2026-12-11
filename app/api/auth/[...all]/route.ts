@@ -1,10 +1,10 @@
 import { runtime } from "@/server/runtime";
-import { AuthService } from "@/server/services/auth/auth.service";
+import { HandlerService } from "@/server/services/handler/handler.service";
 import { Effect } from "effect";
 
 const resolveHandlers = async () => {
     return await Effect.gen(function* () {
-        const svc = yield* AuthService
+        const svc = yield* HandlerService
         return yield* svc.nextJsHandler
     }).pipe(
         runtime.runPromise

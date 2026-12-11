@@ -1,10 +1,9 @@
 "use server"
 
 import { ServerAction } from "@/lib/server-action"
-import { AuthService } from "@/server/services/auth/auth.service"
+import { UserService } from "@/server/services/user/user.service"
 import { AuthRejected } from "@/server/services/auth/auth.errors"
 import { Effect, Schema } from "effect"
-import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 
 const SignInSchema = Schema.fromFormData(Schema.Struct({
@@ -23,14 +22,14 @@ export const SignInAction = async (_prev: unknown, form: FormData) => ServerActi
     Schema.decodeEffect(SignInSchema)(form)
         .pipe(
             (data) => Effect.gen(function* () {
-                const svc = yield* AuthService
+                const svc = yield* UserService
                 const { email, password } = yield* data
                 return yield* svc.signIn({
                     email: email,
                     password: password
                 })
             }),
-            Effect.flatMap(() => Effect.sync(() => redirect("/"))),
+            Effect.flatMap(() => Effect.sync(() => redirect("/app"))),
             Effect.catch(() => Effect.succeed({ error: "Invalid email or password" })),
         )
 )
@@ -39,7 +38,7 @@ export const SignUpAction = async (_prev: unknown, form: FormData) => ServerActi
     Schema.decodeEffect(SignUpSchema)(form)
         .pipe(
             (data) => Effect.gen(function* () {
-                const svc = yield* AuthService
+                const svc = yield* UserService
                 const { email, password, name } = yield* data
                 return yield* svc.signUp({
                     name: name,
@@ -47,20 +46,10 @@ export const SignUpAction = async (_prev: unknown, form: FormData) => ServerActi
                     password: password
                 })
             }),
-            Effect.flatMap(() => Effect.sync(() => redirect("/"))),
+            Effect.flatMap(() => Effect.sync(() => redirect("/app"))),
             // Sign-up errors are safe to show (e.g. password too short); sign-in stays generic.
             Effect.catch((e) => Effect.succeed({
                 error: e instanceof AuthRejected ? e.cause : "Invalid form data"
             }))
         )
 )
-
-export const SignOutAction = async () => {
-    const requestHeaders = await headers()
-    return ServerAction(
-        Effect.gen(function* () {
-            const svc = yield* AuthService
-            return yield* svc.signOut(requestHeaders)
-        })
-    )
-}

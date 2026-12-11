@@ -153,6 +153,10 @@ jobs:
             - name: Install Playwright browsers
               run: pnpm exec playwright install --with-deps
 
+            - name: Migrate Database
+              # --env-file needs .env to exist; values come from job env.
+              run: touch .env && pnpm db:migrate
+
             - name: Migrate test database
               run: pnpm dlx @better-auth/cli migrate -y
 
