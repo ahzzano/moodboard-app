@@ -7,6 +7,7 @@ example/
 	- example.service.ts // REQUIRED. The main business logic.
 	- example.types.ts   // The various types that will be returned by the service 
 	- example.errors.ts  // The various errors that could be raised by the service 
+   	- example.queries.ts // The various queries that is used by the service
 ```
 
 ## The Service File
@@ -53,8 +54,11 @@ These two layers are separated by responsiblity
 - `ServiceLayer` - The layer that exposes functions that allows the user to interact with the resources
 
 ## Errors
-
 ## Rules
+### General
+- When making Service methods
+
+  If the method is a function, use `Effect.fn()` instead. Otherwise, use `Effect.gen()` instead
 ### Infrastructure Layer
 - If there's a first party Effect library for that, prefer to use that over creating your own unless there's a justifiable reason to do so.
 ### Service Layer 
