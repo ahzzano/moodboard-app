@@ -24,7 +24,7 @@ const MoodboardContent = async ({ params }: { params: Promise<{ id: string }> })
     const moodboard = yield* moodboardSvc.GetMoodboard(id)
     return (
         <div>
-            <Link href="/app">Back</Link>
+            <Link href="/app" className={"p-1"}>Back</Link>
             <h1>{moodboard.name}</h1>
         </div>
     )
