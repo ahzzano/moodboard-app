@@ -1,12 +1,19 @@
 import { Suspense } from "react"
 import Link from "next/link"
-import { auth } from "@/lib/auth"
+import { ServerAction } from "@/lib/server-action"
+import { SessionService } from "@/server/services/session/session.service"
+import { Effect } from "effect"
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 import { ProfileForm } from "./profile-form"
 
 async function SessionContent() {
-    const session = await auth.api.getSession({ headers: await headers() })
+    const requestHeaders = await headers()
+    const session = await ServerAction(
+        Effect.gen(function* () {
+            return yield* (yield* SessionService).getSession(requestHeaders)
+        })
+    )
 
     if (!session) redirect("/login")
 

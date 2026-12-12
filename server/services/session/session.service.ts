@@ -1,53 +1,36 @@
 import { Context, Effect, Layer } from "effect";
 import { createAuthClient } from "better-auth/react";
 import { AuthError } from "../auth/auth.errors";
-import { Session } from "../auth/auth.types";
+import { SessionResult } from "../auth/auth.types";
+import { BetterAuth } from "../auth/auth.service";
 
 export class SessionService extends Context.Service<SessionService, {
-    readonly getSession: Effect.Effect<Session, AuthError>
+    // null when the request has no valid session
+    readonly getSession: (headers: Headers) => Effect.Effect<SessionResult | null>
     readonly revokeSession: (sessionToken: string) => Effect.Effect<void, AuthError>
 }>()("SessionService") { }
 
 export const SessionServiceLive = Layer.effect(
     SessionService,
     Effect.gen(function* () {
+        const { auth } = yield* BetterAuth
         const client = createAuthClient({
             baseURL: 'http://localhost:3000'
         })
 
         return {
-            getSession: Effect.gen(function* () {
-                const session = yield* Effect.tryPromise({
-                    try: () => client.getSession(),
-                    catch: (e) => new AuthError({
-                        cause: e instanceof Error ? e.message : "Failed to get session"
-                    })
-                })
+            getSession: (headers: Headers) => Effect.promise(() => auth.api.getSession({ headers })),
+            revokeSession: Effect.fn("SessionService.revokeSession")(function* (sessionToken: string) {
+                const session = yield* Effect.promise(() => client.revokeSession({
+                    token: sessionToken
+                }))
 
                 if (session.error) {
                     return yield* new AuthError({
-                        cause: session.error.message ? session.error.message : "Unknown error"
+                        cause: session.error.message ? session.error.message : "Unknown Error"
+
                     })
                 }
-
-                // SAFETY: unchecked cast, better-auth returns { session, user } here; fix the shape before relying on getSession.
-                return session.data as unknown as Session
-
-            }),
-            revokeSession: (sessionToken: string) => Effect.gen(function* () {
-                yield Effect.gen(function* () {
-                    const session = yield* Effect.promise(() => client.revokeSession({
-                        token: sessionToken
-                    }))
-
-                    if (session.error) {
-                        return yield* new AuthError({
-                            cause: session.error.message ? session.error.message : "Unknown Error"
-
-                        })
-                    }
-
-                })
             }),
         }
     })

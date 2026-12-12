@@ -4,6 +4,8 @@ export interface Session {
     readonly expiresAt: Date
 }
 
+export type SessionResult = { session: Session; user: User }
+
 type Handler = (request: Request) => Promise<Response>
 export type AuthHandler = {
     GET: Handler
