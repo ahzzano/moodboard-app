@@ -5,6 +5,8 @@ import { UserService } from "@/server/services/user/user.service"
 import { AuthRejected } from "@/server/services/auth/auth.errors"
 import { Effect, Schema } from "effect"
 import { headers } from "next/headers"
+import { redirect } from "next/navigation"
+import { requireSession } from "@/server/services/auth/auth.middleware"
 
 const UpdateProfileSchema = Schema.fromFormData(Schema.Struct({
     name: Schema.String,
@@ -14,12 +16,12 @@ const UpdateProfileSchema = Schema.fromFormData(Schema.Struct({
 type UpdateProfileState = { error: string } | { success: true }
 
 export const UpdateProfileAction = async (_prev: unknown, form: FormData): Promise<UpdateProfileState> => {
-    const requestHeaders = await headers()
-
     return ServerAction(
         Schema.decodeEffect(UpdateProfileSchema)(form)
             .pipe(
                 (data) => Effect.gen(function* () {
+                    yield* requireSession
+                    const requestHeaders = yield* Effect.promise(() => headers())
                     const { name, image } = yield* data
 
                     const trimmedName = name.trim()
@@ -43,6 +45,7 @@ export const UpdateProfileAction = async (_prev: unknown, form: FormData): Promi
 
                     return { success: true } as UpdateProfileState
                 }),
+                Effect.catchTag("Unauthenticated", () => Effect.promise<never>(() => redirect("/login"))),
                 Effect.catch((e) => Effect.succeed({
                     error: e instanceof AuthRejected ? e.cause : "Invalid form data"
                 } as UpdateProfileState))

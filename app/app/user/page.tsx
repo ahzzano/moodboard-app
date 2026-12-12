@@ -1,21 +1,12 @@
 import { Suspense } from "react"
 import Link from "next/link"
-import { ServerAction } from "@/lib/server-action"
-import { SessionService } from "@/server/services/session/session.service"
 import { Effect } from "effect"
-import { headers } from "next/headers"
-import { redirect } from "next/navigation"
+import { Page } from "@/lib/page"
+import { requireSession } from "@/server/services/auth/auth.middleware"
 import { ProfileForm } from "./profile-form"
 
-async function SessionContent() {
-    const requestHeaders = await headers()
-    const session = await ServerAction(
-        Effect.gen(function* () {
-            return yield* (yield* SessionService).getSession(requestHeaders)
-        })
-    )
-
-    if (!session) redirect("/login")
+const SessionContent = () => Page(Effect.gen(function* () {
+    const session = yield* requireSession
 
     return (
         <div>
@@ -24,7 +15,7 @@ async function SessionContent() {
             <ProfileForm name={session.user.name} image={session.user.image ?? null} />
         </div>
     )
-}
+}), {})
 
 export default function UserPage() {
     return (
