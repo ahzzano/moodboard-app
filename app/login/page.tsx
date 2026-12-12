@@ -1,37 +1,22 @@
-"use client"
+import { Suspense } from "react"
+import { Effect } from "effect"
+import { headers } from "next/headers"
+import { Page } from "@/lib/page"
+import { SessionService } from "@/server/services/session/session.service"
+import { LoginForms } from "./login-forms"
 
-import { useActionState } from "react"
-import { authClient } from "@/lib/auth-client"
-import { SignInAction, SignUpAction } from "./actions"
+const LoginContent = () => Page(Effect.gen(function* () {
+    const requestHeaders = yield* Effect.promise(() => headers())
+    const svc = yield* SessionService
+    const session = yield* svc.getSession(requestHeaders)
+
+    return <LoginForms userName={session?.user.name ?? null} />
+}), {})
 
 export default function LoginPage() {
-    const [signInState, signInForm, signInPending] = useActionState(SignInAction, null)
-    const [signUpState, signUpForm, signUpPending] = useActionState(SignUpAction, null)
-
-    const { data: session } = authClient.useSession()
-
     return (
-        <div>
-            <p>
-                Signed in as: <span>{session ? session.user.name : "nobody"}</span>
-            </p>
-
-            <form action={signInForm}>
-                <h2>Log in</h2>
-                <input name="email" type="email" placeholder="Email" required />
-                <input name="password" type="password" placeholder="Password" required />
-                <button type="submit" disabled={signInPending}>Log in</button>
-                {signInState?.error && <p role="alert">{signInState.error}</p>}
-            </form>
-
-            <form action={signUpForm}>
-                <h2>Register</h2>
-                <input name="name" type="text" placeholder="Name" required />
-                <input name="email" type="email" placeholder="Email" required />
-                <input name="password" type="password" placeholder="Password" required />
-                <button type="submit" disabled={signUpPending}>Register</button>
-                {signUpState?.error && <p role="alert">{signUpState.error}</p>}
-            </form>
-        </div>
+        <Suspense fallback={<p>Loading...</p>}>
+            <LoginContent />
+        </Suspense>
     )
 }

@@ -15,41 +15,27 @@ const SignUpSchema = Schema.fromFormData(Schema.Struct({
     name: Schema.String,
     email: Schema.String,
     password: Schema.String
-
 }))
 
 export const SignInAction = async (_prev: unknown, form: FormData) => ServerAction(
-    Schema.decodeEffect(SignInSchema)(form)
-        .pipe(
-            (data) => Effect.gen(function* () {
-                const svc = yield* UserService
-                const { email, password } = yield* data
-                return yield* svc.signIn({
-                    email: email,
-                    password: password
-                })
-            }),
-            Effect.flatMap(() => Effect.promise<never>(() => redirect("/app"))),
-            Effect.catch(() => Effect.succeed({ error: "Invalid email or password" })),
-        )
+    Effect.gen(function* () {
+        const { email, password } = yield* Schema.decodeEffect(SignInSchema)(form)
+        yield* (yield* UserService).signIn({ email, password })
+        return yield* Effect.promise<never>(() => redirect("/app"))
+    }).pipe(
+        Effect.catch(() => Effect.succeed({ error: "Invalid email or password" }))
+    )
 )
 
 export const SignUpAction = async (_prev: unknown, form: FormData) => ServerAction(
-    Schema.decodeEffect(SignUpSchema)(form)
-        .pipe(
-            (data) => Effect.gen(function* () {
-                const svc = yield* UserService
-                const { email, password, name } = yield* data
-                return yield* svc.signUp({
-                    name: name,
-                    email: email,
-                    password: password
-                })
-            }),
-            Effect.flatMap(() => Effect.promise<never>(() => redirect("/app"))),
-            // Sign-up errors are safe to show (e.g. password too short); sign-in stays generic.
-            Effect.catch((e) => Effect.succeed({
-                error: e instanceof AuthRejected ? e.cause : "Invalid form data"
-            }))
-        )
+    Effect.gen(function* () {
+        const { name, email, password } = yield* Schema.decodeEffect(SignUpSchema)(form)
+        yield* (yield* UserService).signUp({ name, email, password })
+        return yield* Effect.promise<never>(() => redirect("/app"))
+    }).pipe(
+        // Sign-up errors are safe to show (e.g. password too short); sign-in stays generic.
+        Effect.catch((e) => Effect.succeed({
+            error: e instanceof AuthRejected ? e.cause : "Invalid form data"
+        }))
+    )
 )
