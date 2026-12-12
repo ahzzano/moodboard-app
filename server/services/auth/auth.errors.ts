@@ -5,3 +5,7 @@ export class AuthError extends Data.TaggedError("AuthError")<{
 }> { }
 
 export class AuthRejected extends AuthError { }
+
+export class AuthCallFailed extends Data.TaggedError("AuthCallFailed")<{
+    readonly cause: unknown
+}> { }

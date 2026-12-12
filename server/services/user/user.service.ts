@@ -1,13 +1,13 @@
 import { Context, Effect, Layer } from "effect";
 import { isAPIError } from "better-auth/api";
-import { AuthRejected } from "../auth/auth.errors";
+import { AuthCallFailed, AuthRejected } from "../auth/auth.errors";
 import { SignInOptions, SignUpOptions, SignInResult, SignUpResult, UpdateProfileOptions } from "../auth/auth.types";
 import { BetterAuth } from "../auth/auth.service";
 
 // better-auth rejections (bad password, duplicate email, ...) are APIErrors; anything else is a real bug.
 const callAuth = <A>(run: () => Promise<A>) =>
-    Effect.tryPromise({ try: run, catch: (e) => e }).pipe(
-        Effect.catch((e) => isAPIError(e)
+    Effect.tryPromise({ try: run, catch: (cause) => new AuthCallFailed({ cause }) }).pipe(
+        Effect.catch(({ cause: e }) => isAPIError(e)
             ? Effect.fail(new AuthRejected({ cause: e.body?.message ?? e.message }))
             : Effect.die(e))
     )
@@ -25,16 +25,12 @@ export const UserServiceLive = Layer.effect(
         const { auth } = yield* BetterAuth
 
         return {
-            signIn: (signInOptions: SignInOptions) => Effect.gen(function* () {
-                return yield* callAuth(() => auth.api.signInEmail({
-                    body: signInOptions,
-                }))
-            }),
-            signUp: (signUpOptions: SignUpOptions) => Effect.gen(function* () {
-                return yield* callAuth(() => auth.api.signUpEmail({
-                    body: signUpOptions,
-                }))
-            }),
+            signIn: (signInOptions: SignInOptions) => callAuth(() => auth.api.signInEmail({
+                body: signInOptions,
+            })),
+            signUp: (signUpOptions: SignUpOptions) => callAuth(() => auth.api.signUpEmail({
+                body: signUpOptions,
+            })),
             signOut: (headers: Headers) => Effect.gen(function* () {
                 const result = yield* Effect.promise(() => auth.api.signOut({ headers }))
                 return result.success
