@@ -49,3 +49,6 @@ node_modules/
 /playwright/.auth/
 
 /reports/
+
+# local StorageService files
+/.storage
