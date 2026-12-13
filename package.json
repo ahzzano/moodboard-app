@@ -7,7 +7,7 @@
         "build": "next build",
         "start": "next start",
         "lint": "eslint",
-        "test": "jest",
+        "test": "NODE_OPTIONS=--experimental-vm-modules jest",
         "test:e2e": "playwright test",
         "db:new": "node scripts/new-migration.ts",
         "db:migrate": "node --env-file=.env scripts/migrate.ts commit",
