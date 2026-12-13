@@ -4,10 +4,11 @@ This folder contains all the various services that the frontend may need
 Each service is broken up as follows
 ```
 example/
-	- example.service.ts // REQUIRED. The main business logic.
-	- example.types.ts   // The various types that will be returned by the service 
-	- example.errors.ts  // The various errors that could be raised by the service 
-   	- example.queries.ts // The various queries that is used by the service
+	- example.service.ts     // REQUIRED. The main business logic.
+	- example.types.ts       // The various types that will be returned by the service 
+	- example.errors.ts      // The various errors that could be raised by the service 
+   	- example.queries.ts     // The various queries that is used by the service
+    - example.middleware.ts  // Middlewares that are provided by the service. Applicable for Auth related services
 ```
 
 ## The Service File
